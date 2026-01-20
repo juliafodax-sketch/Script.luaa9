@@ -1,237 +1,164 @@
--- [[ RONIX MOBILE V25 - CLEAN BEAST ]]
--- Visual RGB + Animação + Magic Bullet + Aimbot
--- REMOVIDO: Speed Hack e Super Jump (Para evitar ban e bugs)
+-- [[ NOTICAX - PREMIUM MAINTENANCE MODE ]] --
 
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
-local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
-local LocalPlayer = Players.LocalPlayer
-local Camera = workspace.CurrentCamera
+local RunService = game:GetService("RunService")
+local StarterGui = game:GetService("StarterGui")
+local Lighting = game:GetService("Lighting")
 
--- 1. LIMPEZA SEGURA
-if LocalPlayer:FindFirstChild("PlayerGui") then
-    for _, v in pairs(LocalPlayer.PlayerGui:GetChildren()) do
-        if v.Name == "RonixV25_Clean" then v:Destroy() end
-    end
-end
+-- Configuração da Música (Lo-fi Chill)
+local MUSIC_ID = "rbxassetid://1848354536" 
 
--- 2. CONFIGURAÇÕES
-_G.Config = {
-    Aimbot = false,
-    MagicBullet = false,
-    -- Speed e Jump removidos daqui
-    ESP_Box = false,
-    ESP_Lines = false,
-    TeamCheck = false,
-    AimPart = "Head",
-    AimSmooth = 0.5,
-    FOV = 120,
-    MaxDistance = 600,
-    WallCheck = true
-}
-
--- 3. CRIAÇÃO DO MENU
-local function CreateMenu()
-    if LocalPlayer.PlayerGui:FindFirstChild("RonixV25_Clean") then return end
-
-    local ScreenGui = Instance.new("ScreenGui")
-    ScreenGui.Name = "RonixV25_Clean"
-    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-    ScreenGui.ResetOnSpawn = false
-    
-    -- Notificação
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "RONIX V25"; 
-        Text = "Versão Limpa Carregada! 💎"; 
+-- 1. Notificação de Sistema
+pcall(function()
+    StarterGui:SetCore("SendNotification", {
+        Title = "Noticax System";
+        Text = "Conexão pausada para manutenção.";
         Duration = 5;
     })
-
-    -- BOTÃO (FOTO DO AVATAR)
-    local OpenBtn = Instance.new("ImageButton", ScreenGui)
-    OpenBtn.Name = "BtnMobile"
-    OpenBtn.Size = UDim2.new(0, 55, 0, 55)
-    OpenBtn.Position = UDim2.new(0.85, 0, 0.3, 0)
-    OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
-    OpenBtn.BorderSizePixel = 0
-    pcall(function()
-        OpenBtn.Image = Players:GetUserThumbnailAsync(LocalPlayer.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-    end)
-    Instance.new("UICorner", OpenBtn).CornerRadius = UDim.new(1, 0)
-    local OpenStroke = Instance.new("UIStroke", OpenBtn); OpenStroke.Thickness = 2
-
-    -- PAINEL PRINCIPAL
-    local MainFrame = Instance.new("Frame", ScreenGui)
-    MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 20)
-    MainFrame.Position = UDim2.new(0.5, -100, 0.5, -100) -- Centralizado
-    MainFrame.Size = UDim2.new(0, 0, 0, 0) -- Começa invisível pra animação
-    MainFrame.Visible = false
-    MainFrame.ClipsDescendants = true
-    Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 10)
-    local MainStroke = Instance.new("UIStroke", MainFrame); MainStroke.Thickness = 3
-
-    local Title = Instance.new("TextLabel", MainFrame)
-    Title.Text = "RONIX CLEAN V25"
-    Title.Size = UDim2.new(1, 0, 0.15, 0)
-    Title.BackgroundTransparency = 1
-    Title.TextColor3 = Color3.fromRGB(255, 255, 255)
-    Title.Font = Enum.Font.GothamBlack
-
-    -- Botões
-    local function AddButton(text, yPos, clickFunc)
-        local btn = Instance.new("TextButton", MainFrame)
-        btn.Size = UDim2.new(0.9, 0, 0.15, 0)
-        btn.Position = UDim2.new(0.05, 0, yPos, 0)
-        btn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
-        btn.Text = text
-        btn.TextColor3 = Color3.fromRGB(255, 255, 255)
-        btn.Font = Enum.Font.GothamSemibold
-        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
-        btn.MouseButton1Click:Connect(clickFunc)
-        return btn
-    end
-
-    -- Organizei os botões para preencher o espaço sem os hacks de movimento
-    local BtnAim = AddButton("AIMBOT: OFF", 0.18, function() _G.Config.Aimbot = not _G.Config.Aimbot end)
-    local BtnMagic = AddButton("MAGIC BULLET: OFF", 0.36, function() _G.Config.MagicBullet = not _G.Config.MagicBullet end)
-    local BtnBox = AddButton("ESP BOX: OFF", 0.54, function() _G.Config.ESP_Box = not _G.Config.ESP_Box end)
-    local BtnLine = AddButton("ESP LINES: OFF", 0.72, function() _G.Config.ESP_Lines = not _G.Config.ESP_Lines end)
-
-    -- Atualizador Visual e RGB SEGURO
-    task.spawn(function()
-        while ScreenGui.Parent do
-            -- RGB Suave (Só na borda e título)
-            local t = tick() % 3 / 3
-            local color = Color3.fromHSV(t, 1, 1)
-            MainStroke.Color = color
-            OpenStroke.Color = color
-            Title.TextColor3 = color
-            
-            -- Texto e Cores dos Botões
-            BtnAim.Text = _G.Config.Aimbot and "AIMBOT: ON" or "AIMBOT: OFF"
-            BtnAim.BackgroundColor3 = _G.Config.Aimbot and Color3.fromRGB(200, 0, 0) or Color3.fromRGB(40, 40, 40)
-            
-            BtnMagic.Text = _G.Config.MagicBullet and "MAGIC BULLET: ON" or "MAGIC BULLET: OFF"
-            BtnMagic.BackgroundColor3 = _G.Config.MagicBullet and Color3.fromRGB(255, 170, 0) or Color3.fromRGB(40, 40, 40)
-            
-            BtnBox.Text = _G.Config.ESP_Box and "BOX: ON" or "BOX: OFF"
-            BtnBox.BackgroundColor3 = _G.Config.ESP_Box and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(40, 40, 40)
-            
-            BtnLine.Text = _G.Config.ESP_Lines and "LINES: ON" or "LINES: OFF"
-            BtnLine.BackgroundColor3 = _G.Config.ESP_Lines and Color3.fromRGB(0, 200, 100) or Color3.fromRGB(40, 40, 40)
-            
-            task.wait(0.05)
-        end
-    end)
-
-    -- ANIMAÇÃO AO ABRIR (MANTIDA IGUAL)
-    local isOpen = false
-    OpenBtn.MouseButton1Click:Connect(function() 
-        if not isOpen then
-            MainFrame.Visible = true
-            -- Ajustei o tamanho final para ficar certinho com 4 botões (220px)
-            MainFrame:TweenSize(UDim2.new(0, 200, 0, 220), Enum.EasingDirection.Out, Enum.EasingStyle.Back, 0.4, true)
-            isOpen = true
-        else
-            MainFrame:TweenSize(UDim2.new(0, 0, 0, 0), Enum.EasingDirection.In, Enum.EasingStyle.Quad, 0.3, true, function()
-                MainFrame.Visible = false
-            end)
-            isOpen = false
-        end
-    end)
-end
-
--- INICIA
-CreateMenu()
-LocalPlayer.CharacterAdded:Connect(function() task.wait(1); CreateMenu() end)
-
-
--- 4. SISTEMAS
-
--- Função Linhas (Verde Otimizada)
-local function DrawLines(player)
-    if not player.Character or not LocalPlayer.Character then return end
-    local root = player.Character:FindFirstChild("HumanoidRootPart")
-    local myRoot = LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
-    if not root or not myRoot then return end
-
-    local myAtt = myRoot:FindFirstChild("MyBeamAtt") or Instance.new("Attachment", myRoot); myAtt.Name = "MyBeamAtt"
-    local enemyAtt = root:FindFirstChild("BeamAtt") or Instance.new("Attachment", root); enemyAtt.Name = "BeamAtt"
-    
-    local beam = player.Character:FindFirstChild("RonixBeam")
-    if not beam then
-        beam = Instance.new("Beam", player.Character); beam.Name = "RonixBeam"
-        beam.Width0 = 0.05; beam.Width1 = 0.05; beam.FaceCamera = true
-        beam.Attachment0 = myAtt; beam.Attachment1 = enemyAtt
-        beam.Color = ColorSequence.new(Color3.fromRGB(0, 255, 0)) -- Verde Leve
-    else
-        beam.Attachment0 = myAtt; beam.Attachment1 = enemyAtt
-    end
-end
-
--- WallCheck
-local function IsVisible(part)
-    if not _G.Config.WallCheck then return true end
-    local origin = Camera.CFrame.Position
-    local direction = part.Position - origin
-    local params = RaycastParams.new()
-    params.FilterDescendantsInstances = {LocalPlayer.Character}
-    params.FilterType = Enum.RaycastFilterType.Exclude
-    local result = workspace:Raycast(origin, direction, params)
-    if result and result.Instance:IsDescendantOf(part.Parent) then return true end
-    return false
-end
-
--- Busca Alvo
-local function GetTarget()
-    local target = nil; local dist = _G.Config.FOV; local center = Vector2.new(Camera.ViewportSize.X/2, Camera.ViewportSize.Y/2)
-    for _, p in pairs(Players:GetPlayers()) do
-        if p ~= LocalPlayer and p.Character then
-            local head = p.Character:FindFirstChild("Head")
-            local hum = p.Character:FindFirstChild("Humanoid")
-            if head and hum and hum.Health > 0 then
-                if _G.Config.TeamCheck and p.Team == LocalPlayer.Team then continue end
-                local pos, vis = Camera:WorldToViewportPoint(head.Position)
-                if vis then
-                    local mag = (Vector2.new(pos.X, pos.Y) - center).Magnitude
-                    if mag < dist then
-                        if IsVisible(head) then target = head; dist = mag end
-                    end
-                end
-            end
-        end
-    end
-    return target
-end
-
--- Loop Principal
-RunService.RenderStepped:Connect(function()
-    for _, p in pairs(Players:GetPlayers()) do
-        if p ~= LocalPlayer and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
-            -- ESP Box
-            if _G.Config.ESP_Box and not p.Character:FindFirstChild("RonixBox") then
-                local bg = Instance.new("BillboardGui", p.Character)
-                bg.Name="RonixBox"; bg.AlwaysOnTop=true; bg.Size=UDim2.new(4,0,5.5,0); bg.Adornee=p.Character.HumanoidRootPart
-                local f=Instance.new("Frame",bg); f.Size=UDim2.new(1,0,1,0); f.BackgroundTransparency=1
-                local s=Instance.new("UIStroke",f); s.Color=Color3.fromRGB(255,0,0); s.Thickness=2
-            end
-            -- ESP Lines
-            if _G.Config.ESP_Lines then DrawLines(p) end
-        end
-    end
-
-    local t = GetTarget()
-    if t then
-        if _G.Config.MagicBullet and UserInputService:IsMouseButtonPressed(Enum.UserInputType.MouseButton1) then
-            Camera.CFrame = CFrame.new(Camera.CFrame.Position, t.Position)
-        elseif _G.Config.Aimbot then
-            local goal = CFrame.new(Camera.CFrame.Position, t.Position)
-            Camera.CFrame = Camera.CFrame:Lerp(goal, _G.Config.AimSmooth)
-        end
-    end
 end)
- 
 
+-- 2. Construção da Interface (UI)
+local ScreenGui = Instance.new("ScreenGui")
+local Blur = Instance.new("BlurEffect")
+local MainFrame = Instance.new("Frame")
+local Shadow = Instance.new("ImageLabel") -- Sombra para dar profundidade
+local Corner = Instance.new("UICorner")
+local Stroke = Instance.new("UIStroke")
+local Title = Instance.new("TextLabel")
+local SubTitle = Instance.new("TextLabel")
+local Description = Instance.new("TextLabel")
+local LoadingCircle = Instance.new("ImageLabel")
+local StatusText = Instance.new("TextLabel")
+local Credit = Instance.new("TextLabel")
 
+-- Proteção (Tenta CoreGui, senão PlayerGui)
+local success, parent = pcall(function() return game:GetService("CoreGui") end)
+if not success then parent = Players.LocalPlayer:WaitForChild("PlayerGui") end
 
+ScreenGui.Name = "Noticax_Maintenance_Pro"
+ScreenGui.Parent = parent
+ScreenGui.IgnoreGuiInset = true -- Cobre a tela toda
+ScreenGui.ResetOnSpawn = false
+
+-- Áudio
+local Sound = Instance.new("Sound")
+Sound.Name = "MaintenanceMusic"
+Sound.SoundId = MUSIC_ID
+Sound.Volume = 0.8
+Sound.Looped = true
+Sound.Parent = ScreenGui
+Sound.Playing = true
+
+-- Efeito Blur (Desfoque no jogo)
+Blur.Name = "MaintenanceBlur"
+Blur.Parent = Lighting
+Blur.Size = 24
+
+-- Fundo Escuro (Overlay)
+local Overlay = Instance.new("Frame", ScreenGui)
+Overlay.Size = UDim2.new(1, 0, 1, 0)
+Overlay.BackgroundColor3 = Color3.new(0, 0, 0)
+Overlay.BackgroundTransparency = 0.3
+Overlay.Active = true -- Bloqueia cliques
+
+-- Janela Principal
+MainFrame.Parent = ScreenGui
+MainFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+MainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+MainFrame.Size = UDim2.new(0, 500, 0, 280)
+-- Adapta para celular pequeno
+if workspace.CurrentCamera.ViewportSize.X < 500 then
+    MainFrame.Size = UDim2.new(0.9, 0, 0.4, 0)
+end
+MainFrame.BackgroundColor3 = Color3.fromRGB(18, 18, 22) -- Cinza bem escuro
+MainFrame.BorderSizePixel = 0
+
+-- Arredondamento
+Corner.CornerRadius = UDim.new(0, 16)
+Corner.Parent = MainFrame
+
+-- Borda Neon Suave
+Stroke.Color = Color3.fromRGB(60, 60, 70)
+Stroke.Thickness = 1.5
+Stroke.Parent = MainFrame
+
+-- Título Principal
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Position = UDim2.new(0, 0, 0.12, 0)
+Title.Size = UDim2.new(1, 0, 0.15, 0)
+Title.Font = Enum.Font.GothamBlack
+Title.Text = "MANUTENÇÃO DE SISTEMA"
+Title.TextColor3 = Color3.fromRGB(255, 60, 60) -- Vermelho Alerta Suave
+Title.TextSize = 26
+
+-- Subtítulo
+SubTitle.Parent = MainFrame
+SubTitle.BackgroundTransparency = 1
+SubTitle.Position = UDim2.new(0, 0, 0.28, 0)
+SubTitle.Size = UDim2.new(1, 0, 0.1, 0)
+SubTitle.Font = Enum.Font.GothamBold
+SubTitle.Text = "ATUALIZAÇÃO & CORREÇÃO DE BUGS"
+SubTitle.TextColor3 = Color3.fromRGB(200, 200, 200)
+SubTitle.TextSize = 14
+
+-- Descrição Detalhada
+Description.Parent = MainFrame
+Description.BackgroundTransparency = 1
+Description.Position = UDim2.new(0.1, 0, 0.45, 0)
+Description.Size = UDim2.new(0.8, 0, 0.2, 0)
+Description.Font = Enum.Font.Gotham
+Description.Text = "Os desenvolvedores estão aplicando correções importantes no código para garantir a estabilidade do Noticax v1.\nPor favor, aguarde a nova versão."
+Description.TextColor3 = Color3.fromRGB(160, 160, 160)
+Description.TextSize = 15
+Description.TextWrapped = true
+
+-- Ícone de Carregamento (Loading Spinner)
+LoadingCircle.Parent = MainFrame
+LoadingCircle.BackgroundTransparency = 1
+LoadingCircle.Position = UDim2.new(0.5, -15, 0.75, 0)
+LoadingCircle.Size = UDim2.new(0, 30, 0, 30)
+LoadingCircle.Image = "rbxassetid://3570695787" -- Ícone circular padrão
+LoadingCircle.ImageColor3 = Color3.fromRGB(255, 60, 60)
+
+-- Status Piscando
+StatusText.Parent = MainFrame
+StatusText.BackgroundTransparency = 1
+StatusText.Position = UDim2.new(0, 0, 0.88, 0)
+StatusText.Size = UDim2.new(1, 0, 0.1, 0)
+StatusText.Font = Enum.Font.SourceSansBold
+StatusText.Text = "Status: Trabalhando nos arquivos..."
+StatusText.TextColor3 = Color3.fromRGB(100, 100, 100)
+StatusText.TextSize = 14
+
+-- [[ ANIMAÇÕES (A Alma do Negócio) ]] --
+
+-- 1. Animação de Rotação do Loading (Gira para sempre)
+local TweenInfoRotate = TweenInfo.new(1, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1)
+local RotateTween = TweenService:Create(LoadingCircle, TweenInfoRotate, {Rotation = 360})
+RotateTween:Play()
+
+-- 2. Animação de "Respiração" do Título (Pulse)
+local TweenInfoPulse = TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+local PulseTween = TweenService:Create(Title, TweenInfoPulse, {TextTransparency = 0.3})
+PulseTween:Play()
+
+-- 3. Animação de Entrada (Fade In)
+MainFrame.BackgroundTransparency = 1
+Description.TextTransparency = 1
+Title.TextTransparency = 1
+SubTitle.TextTransparency = 1
+
+local FadeInInfo = TweenInfo.new(1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+TweenService:Create(MainFrame, FadeInInfo, {BackgroundTransparency = 0}):Play()
+wait(0.2)
+TweenService:Create(Title, FadeInInfo, {TextTransparency = 0}):Play()
+wait(0.1)
+TweenService:Create(SubTitle, FadeInInfo, {TextTransparency = 0}):Play()
+wait(0.1)
+TweenService:Create(Description, FadeInInfo, {TextTransparency = 0}):Play()
+
+-- Bloqueia o carregamento do restante do script
+return
 
